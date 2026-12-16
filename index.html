@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#bfe9ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Рюкзаки">
+<meta name="description" content="Лесная школа рюкзаков — развивающая игра для детей 4–6 лет. 4 режима, 12 зверей, без рекламы и интернета.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎒</text></svg>">
+<title>Лесная школа рюкзаков</title>
+<style>
+  :root{
+    --bg-top:#bfe9ff;
+    --bg-bottom:#e8f9d8;
+    --panel:#ffffff;
+    --ink:#2b3a4a;
+    --accent:#ffb74d;
+    --accent-dark:#f29b1c;
+    --good:#7bc96f;
+    --hint:#ffe082;
+    --blue:#1f5c8b;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{height:100%; margin:0;}
+  body{
+    font-family:"Comic Sans MS","Segoe UI",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(180deg,var(--bg-top) 0%,var(--bg-bottom) 100%);
+    overflow:hidden;
+    display:flex; align-items:center; justify-content:center;
+    user-select:none; -webkit-user-select:none;
+  }
+  #app{
+    width:100%; height:100%;
+    display:flex; flex-direction:column;
+    padding:clamp(8px,2vw,20px);
+    gap:clamp(6px,1.5vh,14px);
+  }
+  header{
+    display:flex; align-items:center; justify-content:space-between;
+    gap:10px; flex-wrap:wrap;
+  }
+  .title{
+    font-size:clamp(18px,3vw,28px);
+    font-weight:700; color:var(--blue);
+    text-shadow:0 2px 0 #fff;
+  }
+  .top-actions{display:flex; gap:8px; align-items:center; flex-wrap:wrap;}
+  .stat{
+    display:flex; align-items:center; gap:4px;
+    background:rgba(255,255,255,.7);
+    border-radius:999px;
+    padding:4px 10px;
+    font-size:clamp(13px,1.8vw,18px);
+    font-weight:700; color:#b8860b;
+    box-shadow:inset 0 0 0 2px #fff;
+  }
+  .stat.medal{color:#8a6d3b;}
+  .btn{
+    border:none; cursor:pointer;
+    font-family:inherit;
+    font-size:clamp(14px,2vw,20px);
+    font-weight:700;
+    padding:clamp(8px,1.6vh,14px) clamp(14px,3vw,24px);
+    border-radius:999px;
+    background:var(--accent);
+    color:#5a3a00;
+    box-shadow:0 4px 0 var(--accent-dark);
+    transition:transform .08s, box-shadow .08s;
+    user-select:none; -webkit-user-select:none;
+  }
+  .btn:active{transform:translateY(3px); box-shadow:0 1px 0 var(--accent-dark);}
+  .btn:focus-visible{outline:3px solid var(--blue); outline-offset:2px;}
+  .btn.ghost{background:#fff; color:var(--blue); box-shadow:0 4px 0 #cfd8e3;}
+  .btn.ghost:active{box-shadow:0 1px 0 #cfd8e3;}
+  .btn.icon{padding:clamp(8px,1.6vh,14px); width:clamp(42px,7vw,56px); height:clamp(42px,7vw,56px); border-radius:50%; display:flex; align-items:center; justify-content:center;}
+  .btn.small{font-size:clamp(12px,1.6vw,16px); padding:6px 14px;}
+
+  main{
+    flex:1;
+    display:flex; flex-direction:column;
+    min-height:0;
+    gap:clamp(6px,1.5vh,12px);
+  }
+  .tabs{
+    display:flex; gap:8px; justify-content:center; flex-wrap:wrap;
+  }
+  .tab{
+    border:none; cursor:pointer;
+    font-family:inherit;
+    font-size:clamp(12px,1.8vw,16px);
+    font-weight:700;
+    padding:clamp(6px,1.2vh,10px) clamp(10px,2vw,18px);
+    border-radius:999px;
+    background:rgba(255,255,255,.75);
+    color:var(--blue);
+    box-shadow:0 3px 0 #cfd8e3;
+    transition:transform .08s, box-shadow .08s, background .2s;
+    user-select:none;
+  }
+  .tab.active{background:var(--accent); color:#5a3a00; box-shadow:0 3px 0 var(--accent-dark);}
+  .tab:active{transform:translateY(2px); box-shadow:0 1px 0 #cfd8e3;}
+  .tab:focus-visible{outline:3px solid var(--blue); outline-offset:2px;}
+
+  .play{
+    flex:1; display:flex; gap:clamp(8px,2vw,18px); min-height:0;
+  }
+  .stage{
+    flex:0 0 36%;
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    gap:clamp(4px,1.5vh,12px);
+    background:rgba(255,255,255,.55);
+    border-radius:24px;
+    padding:clamp(8px,2vh,18px);
+    box-shadow:inset 0 0 0 3px rgba(255,255,255,.8);
+    min-width:0;
+    position:relative;
+  }
+  .beast-wrap{position:relative; display:flex; align-items:center; justify-content:center;}
+  .beast{
+    font-size:clamp(56px,13vw,140px);
+    line-height:1;
+    transition:transform .25s ease;
+    filter:drop-shadow(0 6px 4px rgba(0,0,0,.15));
+    animation:bob 2.4s ease-in-out infinite;
+  }
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+  .beast.happy{animation:jump .5s ease 2;}
+  @keyframes jump{0%,100%{transform:translateY(0) scale(1)}40%{transform:translateY(-18px) scale(1.08)}}
+  .beast.sad{animation:sadNod .6s ease 1;}
+  @keyframes sadNod{0%,100%{transform:rotate(0) translateY(0)}30%{transform:rotate(-8deg) translateY(4px)}70%{transform:rotate(6deg) translateY(2px)}}
+  .beast.bounce{animation:bounceHelp .8s ease 1;}
+  @keyframes bounceHelp{0%,100%{transform:translateY(0)}30%{transform:translateY(-16px)}60%{transform:translateY(-6px)}}
+  .beast-name{font-size:clamp(15px,2.4vw,24px); font-weight:700; color:var(--blue); text-align:center;}
+  .bubble{
+    position:absolute; top:-8px; right:-8px;
+    font-size:clamp(20px,4vw,34px);
+    opacity:0; transform:scale(.4);
+    transition:opacity .2s, transform .25s cubic-bezier(.3,1.6,.6,1);
+    pointer-events:none;
+  }
+  .bubble.show{opacity:1; transform:scale(1);}
+
+  .backpack-wrap{
+    position:relative; display:flex; align-items:center; justify-content:center;
+    width:100%; padding-top:clamp(18px,4vh,32px);
+  }
+  .backpack{
+    font-size:clamp(52px,11vw,120px); line-height:1;
+    filter:drop-shadow(0 6px 4px rgba(0,0,0,.15));
+    transition:transform .12s ease;
+    position:relative; z-index:2;
+  }
+  .backpack.pop{transform:scale(1.15) rotate(-4deg);}
+  .backpack-items{
+    position:absolute; inset:0;
+    display:flex; align-items:flex-start; justify-content:center;
+    gap:2px; pointer-events:none; z-index:3;
+  }
+  .peek{
+    font-size:clamp(18px,4vw,34px); line-height:1;
+    animation:peekIn .4s cubic-bezier(.3,1.6,.6,1);
+    filter:drop-shadow(0 2px 2px rgba(0,0,0,.2));
+  }
+  @keyframes peekIn{0%{transform:translateY(20px) scale(.2); opacity:0}100%{transform:translateY(0) scale(1); opacity:1}}
+  .slots{display:flex; gap:6px; flex-wrap:wrap; justify-content:center; margin-top:4px;}
+  .slot{
+    width:clamp(26px,5vw,42px); height:clamp(26px,5vw,42px);
+    border-radius:50%;
+    background:rgba(255,255,255,.7);
+    box-shadow:inset 0 0 0 2px #d7e3ee;
+    display:flex; align-items:center; justify-content:center;
+    font-size:clamp(16px,3vw,26px);
+    transition:transform .2s;
+  }
+  .slot.filled{background:var(--good); box-shadow:inset 0 0 0 2px #5aa84f;}
+  .slot.filled span{animation:popIn .35s ease;}
+  @keyframes popIn{0%{transform:scale(0)}70%{transform:scale(1.3)}100%{transform:scale(1)}}
+
+  .items-area{
+    flex:1;
+    background:rgba(255,255,255,.55);
+    border-radius:24px;
+    padding:clamp(8px,2vh,18px);
+    box-shadow:inset 0 0 0 3px rgba(255,255,255,.8);
+    display:flex; flex-direction:column; min-width:0;
+  }
+  .prompt{
+    font-size:clamp(14px,2vw,20px);
+    font-weight:700; color:var(--blue);
+    text-align:center;
+    margin-bottom:clamp(6px,1.4vh,12px);
+    min-height:1.4em;
+    transition:color .2s;
+  }
+  .grid{
+    flex:1;
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(clamp(84px,15vw,130px),1fr));
+    gap:clamp(6px,1.5vw,16px);
+    align-content:center;
+    overflow:auto;
+    padding:4px;
+  }
+  .item{
+    aspect-ratio:1/1;
+    min-width:80px; min-height:80px;
+    border:none; cursor:pointer;
+    border-radius:22px;
+    background:#fff;
+    box-shadow:0 6px 0 #d7e3ee, 0 10px 18px rgba(0,0,0,.08);
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    gap:2px;
+    font-family:inherit;
+    transition:transform .1s, box-shadow .1s, opacity .25s, background .25s;
+    padding:4px;
+    user-select:none; -webkit-user-select:none;
+    position:relative;
+  }
+  .item:focus-visible{outline:3px solid var(--blue); outline-offset:2px;}
+  .item .emoji{font-size:clamp(34px,7vw,64px); line-height:1;}
+  .item .label{font-size:clamp(11px,1.5vw,16px); font-weight:700; color:#4a5a6a;}
+  .item:active{transform:translateY(4px); box-shadow:0 2px 0 #d7e3ee;}
+  .item.correct{background:#e7f9df; box-shadow:0 6px 0 #b7e0a8;}
+  .item.wrong{animation:shake .4s ease; box-shadow:0 6px 0 #f3d6a0;}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .item.fly{
+    position:fixed; z-index:50;
+    transition:transform .65s cubic-bezier(.35,0,.2,1), opacity .65s;
+    pointer-events:none; margin:0;
+  }
+  .item.gone{opacity:0; pointer-events:none; transform:scale(.4);}
+  .item.hint{
+    animation:hintPulse 1s ease-in-out infinite;
+    box-shadow:0 6px 0 #f9c74f, 0 0 0 4px var(--hint), 0 10px 18px rgba(0,0,0,.08);
+  }
+  @keyframes hintPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+  .item.picked{background:#e7f9df;}
+
+  .memory-grid{
+    flex:1;
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:clamp(6px,1.5vw,14px);
+    align-content:center;
+    overflow:auto;
+    padding:4px;
+  }
+  .mem-card{
+    aspect-ratio:1/1; min-width:70px; min-height:70px;
+    border:none; cursor:pointer;
+    border-radius:18px;
+    background:linear-gradient(135deg,#7fb3d5,#5a9bc7);
+    color:#fff;
+    font-size:clamp(28px,6vw,54px);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 6px 0 #3d7aa0, 0 10px 18px rgba(0,0,0,.12);
+    transition:transform .2s, background .2s, box-shadow .2s;
+    user-select:none;
+    font-family:inherit;
+    position:relative;
+  }
+  .mem-card.open{background:#fff; color:var(--ink); box-shadow:0 6px 0 #d7e3ee;}
+  .mem-card.matched{background:#e7f9df; box-shadow:0 6px 0 #b7e0a8; cursor:default;}
+  .mem-card.matched::after{content:'✓'; position:absolute; top:4px; right:6px; font-size:clamp(12px,2vw,18px); color:#3d7a3d;}
+  .mem-card:active{transform:translateY(3px);}
+  .mem-card:focus-visible{outline:3px solid var(--blue); outline-offset:2px;}
+
+  .overlay{
+    position:fixed; inset:0;
+    background:rgba(20,40,60,.45);
+    display:flex; align-items:center; justify-content:center;
+    z-index:100; opacity:0; pointer-events:none;
+    transition:opacity .35s;
+    padding:16px;
+  }
+  .overlay.show{opacity:1; pointer-events:auto;}
+  .card{
+    background:var(--panel);
+    border-radius:32px;
+    padding:clamp(18px,4vw,40px);
+    text-align:center;
+    max-width:min(620px,94vw);
+    max-height:92vh; overflow:auto;
+    box-shadow:0 20px 50px rgba(0,0,0,.25);
+    transform:scale(.85);
+    transition:transform .35s cubic-bezier(.3,1.4,.6,1);
+    position:relative; z-index:2;
+  }
+  .overlay.show .card{transform:scale(1);}
+  .card .big{font-size:clamp(50px,12vw,110px); line-height:1;}
+  .card h2{font-size:clamp(18px,3vw,30px); color:var(--blue); margin:10px 0 6px;}
+  .card p{font-size:clamp(14px,2vw,18px); color:#4a5a6a; margin:0 0 14px;}
+  .card .btn{font-size:clamp(15px,2.2vw,20px);}
+  .friends{display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin:8px 0 4px; min-height:1.4em;}
+  .friend{font-size:clamp(22px,4vw,34px); filter:drop-shadow(0 2px 2px rgba(0,0,0,.15)); animation:popIn .35s ease;}
+  .friends-label{font-size:clamp(12px,1.8vw,15px); color:#6b7a8a; font-weight:700;}
+
+  .confetti{
+    position:fixed; top:-40px; z-index:150; pointer-events:none;
+    font-size:clamp(20px,4vw,34px);
+    animation:fall linear forwards;
+    will-change:transform,opacity;
+  }
+  @keyframes fall{0%{transform:translateY(0) rotate(0); opacity:1;}100%{transform:translateY(110vh) rotate(720deg); opacity:.9;}}
+
+  .parent-block{
+    text-align:left; font-size:clamp(13px,1.8vw,16px); color:#4a5a6a;
+    margin:8px 0;
+  }
+  .parent-block h3{color:var(--blue); margin:12px 0 6px; font-size:clamp(14px,2vw,18px);}
+  .parent-stats{
+    display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:8px 0;
+  }
+  .stat-row{
+    background:#f5f9fc; border-radius:12px; padding:8px 12px;
+    display:flex; justify-content:space-between; align-items:center;
+    font-weight:700;
+  }
+  .stat-row span:last-child{color:var(--blue);}
+  .input-name{
+    font-family:inherit; font-size:clamp(14px,2vw,18px);
+    padding:8px 14px; border-radius:12px; border:2px solid #cfd8e3;
+    width:min(260px,80%); text-align:center;
+    margin:6px 0;
+  }
+
+  #printCert{display:none;}
+  @media print{
+    body{background:#fff; overflow:visible; display:block;}
+    #app, .overlay, .confetti, #splash{display:none !important;}
+    #printCert{
+      display:block !important;
+      text-align:center;
+      padding:40px 20px;
+      font-family:"Comic Sans MS","Segoe UI",sans-serif;
+      color:#2b3a4a;
+    }
+    #printCert h1{font-size:36px; color:#1f5c8b; margin:10px 0;}
+    #printCert .big{font-size:90px; margin:10px;}
+    #printCert p{font-size:18px; margin:8px 0;}
+    #printCert .cert-name{font-size:28px; font-weight:700; color:#b8860b; border-bottom:2px dashed #b8860b; display:inline-block; padding:4px 20px; margin:10px 0;}
+    #printCert .cert-row{font-size:22px; margin:10px 0;}
+  }
+
+  @media (max-width:720px){
+    .play{flex-direction:column;}
+    .stage{flex:0 0 auto; flex-direction:row; flex-wrap:wrap; justify-content:center;}
+    .beast{font-size:clamp(44px,16vw,80px);}
+    .backpack{font-size:clamp(44px,14vw,72px);}
+    .backpack-wrap{padding-top:clamp(12px,3vh,22px);}
+    .memory-grid{grid-template-columns:repeat(3,1fr);}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .beast{animation:none;}
+    .item.hint{animation:none;}
+    .confetti{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<!-- Экран загрузки -->
+<div id="splash" style="position:fixed;inset:0;background:linear-gradient(180deg,#bfe9ff,#e8f9d8);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999;transition:opacity .4s;">
+  <div style="font-size:clamp(70px,18vw,160px);">🎒</div>
+  <div style="font-size:clamp(18px,3vw,28px);font-weight:700;color:#1f5c8b;margin-top:10px;">Лесная школа рюкзаков</div>
+  <div style="font-size:clamp(13px,2vw,16px);color:#4a5a6a;margin-top:6px;">Загрузка…</div>
+</div>
+
+<div id="app">
+  <header>
+    <div class="title">🌳 Лесная школа рюкзаков</div>
+    <div class="top-actions">
+      <div class="stat" title="Звёзды">⭐ <span id="starsCount">0</span></div>
+      <div class="stat medal" title="Медали">🏅 <span id="medalsCount">0</span></div>
+      <button class="btn ghost icon" id="parentBtn" aria-label="Для родителей" title="Для родителей">👨‍👩‍👧</button>
+      <button class="btn ghost icon" id="soundBtn" aria-label="Звук" title="Звук">🔊</button>
+      <button class="btn" id="restartBtn">Заново</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-mode="backpack">🎒 Собери рюкзак</button>
+      <button class="tab" data-mode="oddone">🔍 Что лишнее?</button>
+      <button class="tab" data-mode="memory">🧩 Найди пару</button>
+      <button class="tab" data-mode="quiz">📖 Кто что ест?</button>
+    </div>
+
+    <div class="play">
+      <section class="stage">
+        <div class="beast-wrap">
+          <div class="beast" id="beast">🐻</div>
+          <div class="bubble" id="bubble">💭</div>
+        </div>
+        <div class="beast-name" id="beastName">Медведь</div>
+        <div class="backpack-wrap" id="backpackWrap">
+          <div class="backpack-items" id="backpackItems"></div>
+          <div class="backpack" id="backpack">🎒</div>
+        </div>
+        <div class="slots" id="slots"></div>
+      </section>
+
+      <section class="items-area">
+        <div class="prompt" id="prompt">Нажми на то, что нужно зверю!</div>
+        <div class="grid" id="grid"></div>
+        <div class="memory-grid" id="memoryGrid" style="display:none;"></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="card" id="card">
+    <div class="big" id="finishEmoji">🎉</div>
+    <h2 id="finishTitle">Рюкзак собран!</h2>
+    <p id="finishText">Зверь очень доволен. Ты молодец!</p>
+    <div class="friends-label" id="friendsLabel" style="display:none;">Мои друзья:</div>
+    <div class="friends" id="friends"></div>
+    <div id="cardExtra"></div>
+    <button class="btn" id="againBtn">Играть ещё</button>
+  </div>
+</div>
+
+<div id="printCert">
+  <div class="big">🏆</div>
+  <h1>Грамота</h1>
+  <p>Настоящая грамота вручается</p>
+  <div class="cert-name" id="certName">Юному другу зверей</div>
+  <p>за то, что он(а) собрал(а) рюкзаки для всех лесных, дворовых и северных зверей!</p>
+  <div class="cert-row">⭐ Звёзд: <span id="certStars">0</span> &nbsp; 🏅 Медалей: <span id="certMedals">0</span></div>
+  <p style="margin-top:30px;">Дата: <span id="certDate"></span></p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  const APP_VERSION = '1.0.0';
+  const APP_AUTHOR = 'Лесная школа рюкзаков';
+
+  /* ===================== Данные ===================== */
+  const CHAPTERS = [
+    {
+      id:"forest", name:"Лес", emoji:"🌳",
+      beasts:[
+        {beast:"🐻", name:"Медведь", food:["🍯","🫐","🐟"], distr:["🥕","🍌","🧦"]},
+        {beast:"🐰", name:"Зайчик", food:["🥕","🥬","🌿"], distr:["🍯","🐟","🧦"]},
+        {beast:"🐿️", name:"Белочка", food:["🌰","🍄","🌻","🍒"], distr:["🐟","🥕"]},
+        {beast:"🦔", name:"Ёжик", food:["🍎","🍄","🍒","🌰"], distr:["🐟","🍖","🧶"]}
+      ]
+    },
+    {
+      id:"yard", name:"Двор", emoji:"🏡",
+      beasts:[
+        {beast:"🐱", name:"Котик", food:["🐟","🥛","🍖","🧶"], distr:["🥕","🍯","🌰"]},
+        {beast:"🐶", name:"Собачка", food:["🍖","🦴","🥩","🍗"], distr:["🥕","🍯","🌿"]},
+        {beast:"🐔", name:"Курочка", food:["🌾","🐛","🥚","🌽"], distr:["🍖","🐟","🍎"]},
+        {beast:"🐑", name:"Овечка", food:["🌿","🌾","🍀","🥬"], distr:["🍖","🐟","🍯"]}
+      ]
+    },
+    {
+      id:"north", name:"Север", emoji:"❄️",
+      beasts:[
+        {beast:"🐧", name:"Пингвин", food:["🐟","🦐","🦑"], distr:["🥕","🍯","🌿"]},
+        {beast:"🦭", name:"Тюлень", food:["🐟","🦐","🦑","🐙"], distr:["🍖","🥕","🍎"]},
+        {beast:"🐻‍❄️", name:"Белый мишка", food:["🐟","🦐","🦭","🐙"], distr:["🍯","🥕","🌿"]},
+        {beast:"🦉", name:"Сова", food:["🐭","🐛","🦗","🐸"], distr:["🍎","🥕","🌰"]}
+      ]
+    }
+  ];
+
+  const FOOD_LABELS = {
+    "🍯":"Мёд","🫐":"Ягоды","🐟":"Рыба","🥕":"Морковь","🥬":"Капуста","🌿":"Травка",
+    "🌰":"Орехи","🍄":"Грибы","🌻":"Семечки","🍒":"Ягоды","🍎":"Яблоко","🍖":"Мясо",
+    "🧶":"Клубок","🥛":"Молоко","🦴":"Кость","🥩":"Мясцо","🍗":"Курочка","🌾":"Зерно",
+    "🐛":"Червячок","🥚":"Яйцо","🌽":"Кукуруза","🍀":"Клевер","🦐":"Креветка","🦑":"Кальмар",
+    "🐙":"Осьминог","🦭":"Рыбка","🐭":"Мышка","🦗":"Кузнечик","🐸":"Лягушка","🍌":"Банан","🧦":"Носок"
+  };
+
+  const PRAISE = ["Отлично!","Молодец!","Верно!","Здорово!","Так держать!","Супер!"];
+
+  /* ===================== Состояние ===================== */
+  const state = {
+    mode:"backpack",
+    chapterIndex:0,
+    beastIndex:0,
+    collected:0,
+    totalCorrect:0,
+    soundOn:true,
+    locked:false,
+    wrongStreak:0,
+    idleTimer:null,
+    hintTimer:null,
+    hintItemId:null,
+    stars:0,
+    medals:0,
+    friends:[],
+    chaptersDone:[],
+    stats:{ backpacks:0, errors:0, games:0, timeSec:0 },
+    sessionStart:Date.now(),
+    memoryState:null,
+    currentItems:[],
+    currentBeast:null
+  };
+
+  /* ===================== DOM ===================== */
+  const el = {
+    beast:document.getElementById('beast'),
+    beastName:document.getElementById('beastName'),
+    bubble:document.getElementById('bubble'),
+    backpack:document.getElementById('backpack'),
+    backpackItems:document.getElementById('backpackItems'),
+    backpackWrap:document.getElementById('backpackWrap'),
+    slots:document.getElementById('slots'),
+    prompt:document.getElementById('prompt'),
+    grid:document.getElementById('grid'),
+    memoryGrid:document.getElementById('memoryGrid'),
+    tabs:document.getElementById('tabs'),
+    overlay:document.getElementById('overlay'),
+    card:document.getElementById('card'),
+    finishEmoji:document.getElementById('finishEmoji'),
+    finishTitle:document.getElementById('finishTitle'),
+    finishText:document.getElementById('finishText'),
+    friends:document.getElementById('friends'),
+    friendsLabel:document.getElementById('friendsLabel'),
+    cardExtra:document.getElementById('cardExtra'),
+    againBtn:document.getElementById('againBtn'),
+    restartBtn:document.getElementById('restartBtn'),
+    soundBtn:document.getElementById('soundBtn'),
+    parentBtn:document.getElementById('parentBtn'),
+    starsCount:document.getElementById('starsCount'),
+    medalsCount:document.getElementById('medalsCount'),
+    certName:document.getElementById('certName'),
+    certStars:document.getElementById('certStars'),
+    certMedals:document.getElementById('certMedals'),
+    certDate:document.getElementById('certDate')
+  };
+
+  /* ===================== localStorage ===================== */
+  const STORAGE_KEY = 'forest_school_v3';
+  function loadProgress(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return;
+      const d = JSON.parse(raw);
+      if(typeof d.stars === 'number') state.stars = d.stars;
+      if(typeof d.medals === 'number') state.medals = d.medals;
+      if(Array.isArray(d.friends)) state.friends = d.friends;
+      if(Array.isArray(d.chaptersDone)) state.chaptersDone = d.chaptersDone;
+      if(typeof d.soundOn === 'boolean') state.soundOn = d.soundOn;
+      if(d.stats && typeof d.stats === 'object'){
+        state.stats.backpacks = d.stats.backpacks || 0;
+        state.stats.errors = d.stats.errors || 0;
+        state.stats.games = d.stats.games || 0;
+        state.stats.timeSec = d.stats.timeSec || 0;
+      }
+    }catch(e){}
+  }
+  function saveProgress(){
+    try{
+      const now = Date.now();
+      const elapsed = Math.floor((now - state.sessionStart)/1000);
+      const totalTime = state.stats.timeSec + elapsed;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        stars:state.stars,
+        medals:state.medals,
+        friends:state.friends,
+        chaptersDone:state.chaptersDone,
+        soundOn:state.soundOn,
+        stats:{
+          backpacks:state.stats.backpacks,
+          errors:state.stats.errors,
+          games:state.stats.games,
+          timeSec:totalTime
+        }
+      }));
+      state.sessionStart = now;
+      state.stats.timeSec = totalTime;
+    }catch(e){}
+  }
+  function updateTopUI(){
+    el.starsCount.textContent = state.stars;
+    el.medalsCount.textContent = state.medals;
+    el.soundBtn.textContent = state.soundOn ? '🔊' : '🔇';
+  }
+
+  /* ===================== Звук ===================== */
+  let audioCtx = null;
+  function ensureAudio(){
+    if(!audioCtx){
+      try{
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if(Ctx) audioCtx = new Ctx();
+      }catch(e){ audioCtx = null; }
+    }
+    if(audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(()=>{});
+    return audioCtx;
+  }
+  function tone(freq, dur, type, gainVal){
+    if(!state.soundOn) return;
+    const ctx = ensureAudio(); if(!ctx) return;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.value = freq;
+    g.gain.value = 0.0001;
+    osc.connect(g); g.connect(ctx.destination);
+    const t = ctx.currentTime;
+    g.gain.exponentialRampToValueAtTime(gainVal || 0.12, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.start(t); osc.stop(t + dur + 0.02);
+  }
+  function soundCorrect(){ tone(660,0.12,'sine',0.16); setTimeout(()=>tone(880,0.14,'sine',0.14),90); }
+  function soundWrong(){ tone(247,0.22,'sine',0.07); setTimeout(()=>tone(220,0.18,'sine',0.06),80); }
+  function soundPickup(){ tone(520,0.08,'sine',0.07); }
+  function soundFinish(){
+    [523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>tone(f,0.2,'sine',0.14), i*110));
+  }
+
+  /* ===================== Утилиты ===================== */
+  function shuffle(arr){
+    const a = arr.slice();
+    for(let i=a.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [a[i],a[j]] = [a[j],a[i]];
+    }
+    return a;
+  }
+  function rand(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+  function foodLabel(e){ return FOOD_LABELS[e] || "Еда"; }
+
+  function resetIdle(){
+    clearTimeout(state.idleTimer);
+    clearTimeout(state.hintTimer);
+    state.idleTimer = setTimeout(onIdle, 9000);
+  }
+  function onIdle(){
+    if(state.locked) return;
+    el.beast.classList.add('bounce');
+    setTimeout(()=>el.beast.classList.remove('bounce'), 900);
+    el.prompt.textContent = 'Нажми на что-нибудь 🙂';
+    state.hintTimer = setTimeout(showHint, 8000);
+  }
+  function showHint(){
+    if(state.locked) return;
+    if(state.mode === 'memory') return;
+    const items = el.grid.querySelectorAll('.item:not(.gone)');
+    let target = null;
+    for(const btn of items){
+      const it = state.currentItems.find(x=>x.id===btn.dataset.id);
+      if(it && it.isCorrect){ target = btn; break; }
+    }
+    if(target){ target.classList.add('hint'); state.hintItemId = target.dataset.id; }
+  }
+  function clearHint(){
+    if(state.hintItemId){
+      const btn = el.grid.querySelector('.item[data-id="'+state.hintItemId+'"]');
+      if(btn) btn.classList.remove('hint');
+      state.hintItemId = null;
+    }
+    el.grid.querySelectorAll('.item.hint').forEach(b=>b.classList.remove('hint'));
+  }
+
+  /* ===================== Глава/зверь ===================== */
+  function getChapter(){ return CHAPTERS[state.chapterIndex]; }
+  function getBeast(){ return getChapter().beasts[state.beastIndex]; }
+
+  function getAllBeasts(){
+    const all = [];
+    CHAPTERS.forEach(ch => ch.beasts.forEach(b => all.push(b)));
+    return all;
+  }
+  function getRandomBeast(){
+    return rand(getAllBeasts());
+  }
+
+  function isChapterUnlocked(idx){
+    if(idx === 0) return true;
+    const prev = CHAPTERS[idx-1];
+    return state.chaptersDone.includes(prev.id);
+  }
+  function nextChapterIfDone(){
+    const ch = getChapter();
+    const allFriends = ch.beasts.every(b => state.friends.includes(b.beast));
+    if(allFriends && !state.chaptersDone.includes(ch.id)){
+      state.chaptersDone.push(ch.id);
+      state.medals++;
+      saveProgress();
+      updateTopUI();
+      return true;
+    }
+    return false;
+  }
+
+  /* ===================== Оверлей: закрытие ===================== */
+  function closeOverlay(){
+    el.overlay.classList.remove('show');
+    el.overlay.onclick = null;
+    el.againBtn.onclick = null;
+  }
+
+  /* ===================== Переключение режима ===================== */
+  function setMode(mode){
+    state.mode = mode;
+    el.tabs.querySelectorAll('.tab').forEach(t=>{
+      t.classList.toggle('active', t.dataset.mode === mode);
+    });
+    if(mode === 'memory'){
+      el.grid.style.display = 'none';
+      el.memoryGrid.style.display = 'grid';
+      el.backpackWrap.style.display = 'none';
+      el.slots.style.display = 'none';
+    }else{
+      el.grid.style.display = '';
+      el.memoryGrid.style.display = 'none';
+      el.backpackWrap.style.display = '';
+      el.slots.style.display = '';
+    }
+    startMode();
+  }
+
+  function startMode(){
+    if(state.mode === 'backpack') startBackpack();
+    else if(state.mode === 'oddone') startOddOne();
+    else if(state.mode === 'memory') startMemory();
+    else if(state.mode === 'quiz') startQuiz();
+  }
+
+  /* ===================== Режим 1: Собери рюкзак ===================== */
+  function startBackpack(){
+    const beast = getBeast();
+    state.collected = 0;
+    state.totalCorrect = beast.food.length;
+    state.locked = false;
+    state.wrongStreak = 0;
+    clearHint();
+
+    el.beast.textContent = beast.beast;
+    el.beastName.textContent = beast.name;
+    el.beast.classList.remove('happy','sad','bounce');
+    el.bubble.classList.remove('show');
+
+    el.slots.innerHTML = '';
+    for(let i=0;i<state.totalCorrect;i++){
+      const s = document.createElement('div');
+      s.className = 'slot';
+      el.slots.appendChild(s);
+    }
+    el.backpackItems.innerHTML = '';
+
+    let distractors = beast.distr.slice();
+    const correctSet = new Set(beast.food);
+    const pool = Object.keys(FOOD_LABELS).filter(e=>!correctSet.has(e) && !distractors.includes(e));
+    while(distractors.length < 2 && pool.length){
+      const e = pool.splice(Math.floor(Math.random()*pool.length),1)[0];
+      distractors.push(e);
+    }
+    distractors = shuffle(distractors).slice(0, Math.max(1, Math.min(3, beast.food.length)));
+
+    const all = shuffle([...beast.food, ...distractors]).map((emoji, idx)=>({
+      emoji,
+      label: foodLabel(emoji),
+      id: 'it_'+idx+'_'+Math.random().toString(36).slice(2,6),
+      isCorrect: beast.food.includes(emoji)
+    }));
+    state.currentItems = all;
+    state.currentBeast = beast;
+
+    renderGrid(all);
+    el.prompt.textContent = 'Нажми на то, что любит ' + beast.name.toLowerCase() + '!';
+    resetIdle();
+  }
+
+  function renderGrid(items){
+    el.grid.innerHTML = '';
+    items.forEach(item=>{
+      const btn = document.createElement('button');
+      btn.className = 'item';
+      btn.dataset.id = item.id;
+      btn.setAttribute('aria-label', item.label);
+      btn.innerHTML = '<div class="emoji">'+item.emoji+'</div><div class="label">'+item.label+'</div>';
+      btn.addEventListener('click', ()=> onBackpackClick(btn, item));
+      el.grid.appendChild(btn);
+    });
+  }
+
+  function onBackpackClick(btn, item){
+    if(state.locked || btn.classList.contains('gone')) return;
+    ensureAudio(); resetIdle(); clearHint();
+
+    if(item.isCorrect){
+      state.locked = true;
+      state.wrongStreak = 0;
+      soundPickup();
+      flyToBackpack(btn, ()=>{
+        btn.classList.add('gone');
+        addToSlot(item);
+        addPeek(item);
+        state.collected++;
+        soundCorrect();
+        el.backpack.classList.add('pop');
+        setTimeout(()=>el.backpack.classList.remove('pop'), 200);
+
+        if(state.collected >= state.totalCorrect){
+          finishBackpack();
+        }else{
+          el.prompt.textContent = rand(PRAISE);
+          state.locked = false;
+          resetIdle();
+        }
+      });
+    }else{
+      state.wrongStreak++;
+      state.stats.errors++;
+      soundWrong();
+      btn.classList.add('wrong');
+      setTimeout(()=>btn.classList.remove('wrong'), 420);
+      el.beast.classList.add('sad');
+      setTimeout(()=>el.beast.classList.remove('sad'), 650);
+      showBubble('🤔');
+      if(state.wrongStreak >= 2){
+        el.prompt.textContent = 'Давай подскажу 🙂';
+        showHint();
+        state.wrongStreak = 0;
+      }else{
+        el.prompt.textContent = 'Давай поищем что-то другое 🙂';
+      }
+    }
+  }
+
+  function finishBackpack(){
+    state.locked = true;
+    soundFinish();
+    el.beast.classList.add('happy');
+    el.prompt.textContent = 'Рюкзак собран! 🎉';
+
+    state.stars++;
+    state.stats.backpacks++;
+    state.stats.games++;
+    const beast = state.currentBeast;
+    if(!state.friends.includes(beast.beast)) state.friends.push(beast.beast);
+    const newMedal = nextChapterIfDone();
+    saveProgress();
+    updateTopUI();
+    spawnConfetti(18);
+
+    setTimeout(()=>{
+      const chapter = getChapter();
+      const isLastBeast = state.beastIndex >= chapter.beasts.length - 1;
+      if(!isLastBeast){
+        let nextIdx = state.beastIndex + 1;
+        while(nextIdx < chapter.beasts.length && state.friends.includes(chapter.beasts[nextIdx].beast)){
+          nextIdx++;
+        }
+        if(nextIdx < chapter.beasts.length){
+          state.beastIndex = nextIdx;
+          el.overlay.classList.add('show');
+          el.finishEmoji.textContent = '🎒';
+          el.finishTitle.textContent = 'Рюкзак собран!';
+          el.finishText.textContent = 'Молодец! Теперь поможем другому зверю.';
+          el.againBtn.textContent = 'Дальше →';
+          el.friendsLabel.style.display = state.friends.length ? 'block' : 'none';
+          renderFriends();
+          el.cardExtra.innerHTML = '';
+          el.overlay.onclick = null;
+          el.againBtn.onclick = ()=>{ closeOverlay(); startBackpack(); };
+          return;
+        }
+      }
+
+      if(newMedal){
+        showChapterComplete(chapter);
+      }else{
+        showBackpackFinish();
+      }
+    }, 900);
+  }
+
+  function showChapterComplete(chapter){
+    el.overlay.classList.add('show');
+    el.finishEmoji.textContent = '🏅';
+    el.finishTitle.textContent = 'Глава «'+chapter.name+'» пройдена!';
+    el.finishText.textContent = 'Ты собрал рюкзаки для всех зверей этой главы!';
+    el.friendsLabel.style.display = 'block';
+    renderFriends();
+    el.cardExtra.innerHTML = '';
+    el.overlay.onclick = null;
+    const nextIdx = state.chapterIndex + 1;
+    if(nextIdx < CHAPTERS.length && isChapterUnlocked(nextIdx)){
+      el.againBtn.textContent = 'В следующую главу →';
+      el.againBtn.onclick = ()=>{
+        closeOverlay();
+        state.chapterIndex = nextIdx;
+        state.beastIndex = 0;
+        startBackpack();
+      };
+    }else{
+      el.againBtn.textContent = 'Играть ещё';
+      el.againBtn.onclick = ()=>{ closeOverlay(); startBackpack(); };
+    }
+  }
+
+  function showBackpackFinish(){
+    el.overlay.classList.add('show');
+    el.finishEmoji.textContent = '🏆';
+    el.finishTitle.textContent = 'Все рюкзаки собраны!';
+    el.finishText.textContent = 'Ты настоящий друг зверей. Спасибо за игру!';
+    el.friendsLabel.style.display = state.friends.length ? 'block' : 'none';
+    renderFriends();
+    el.cardExtra.innerHTML = '';
+    el.overlay.onclick = null;
+    el.againBtn.textContent = 'Играть ещё';
+    el.againBtn.onclick = ()=>{ closeOverlay(); startBackpack(); };
+  }
+
+  /* ===================== Режим 2: Что лишнее? ===================== */
+  function startOddOne(){
+    const beast = getRandomBeast();
+    state.locked = false;
+    state.wrongStreak = 0;
+    clearHint();
+    el.beast.textContent = beast.beast;
+    el.beastName.textContent = beast.name;
+    el.beast.classList.remove('happy','sad','bounce');
+    el.bubble.classList.remove('show');
+    el.slots.innerHTML = '';
+    el.backpackItems.innerHTML = '';
+
+    const food = shuffle(beast.food).slice(0,3);
+    const correctSet = new Set(beast.food);
+    const pool = Object.keys(FOOD_LABELS).filter(e=>!correctSet.has(e) && !beast.distr.includes(e));
+    const odd = rand(beast.distr.length ? beast.distr : pool);
+
+    const all = shuffle([...food, odd]).map((emoji, idx)=>({
+      emoji,
+      label: foodLabel(emoji),
+      id: 'odd_'+idx+'_'+Math.random().toString(36).slice(2,6),
+      isCorrect: emoji === odd
+    }));
+    state.currentItems = all;
+    state.currentBeast = beast;
+
+    el.grid.innerHTML = '';
+    all.forEach(item=>{
+      const btn = document.createElement('button');
+      btn.className = 'item';
+      btn.dataset.id = item.id;
+      btn.setAttribute('aria-label', item.label);
+      btn.innerHTML = '<div class="emoji">'+item.emoji+'</div><div class="label">'+item.label+'</div>';
+      btn.addEventListener('click', ()=> onOddClick(btn, item));
+      el.grid.appendChild(btn);
+    });
+    el.prompt.textContent = 'Что здесь лишнее для ' + beast.name.toLowerCase() + '?';
+    resetIdle();
+  }
+
+  function onOddClick(btn, item){
+    if(state.locked) return;
+    ensureAudio(); resetIdle(); clearHint();
+    if(item.isCorrect){
+      state.locked = true;
+      soundCorrect();
+      btn.classList.add('correct');
+      el.beast.classList.add('happy');
+      state.stars++;
+      state.stats.games++;
+      saveProgress(); updateTopUI();
+      spawnConfetti(10);
+      el.prompt.textContent = 'Верно! Это лишнее 🎉';
+      setTimeout(()=>{
+        el.overlay.classList.add('show');
+        el.finishEmoji.textContent = '🔍';
+        el.finishTitle.textContent = 'Верно!';
+        el.finishText.textContent = 'Ты нашёл лишний предмет. Молодец!';
+        el.friendsLabel.style.display = 'none';
+        el.friends.innerHTML = '';
+        el.cardExtra.innerHTML = '';
+        el.overlay.onclick = null;
+        el.againBtn.textContent = 'Ещё раз';
+        el.againBtn.onclick = ()=>{ closeOverlay(); startOddOne(); };
+      }, 800);
+    }else{
+      state.wrongStreak++;
+      state.stats.errors++;
+      soundWrong();
+      btn.classList.add('wrong');
+      setTimeout(()=>btn.classList.remove('wrong'), 420);
+      el.beast.classList.add('sad');
+      setTimeout(()=>el.beast.classList.remove('sad'), 650);
+      showBubble('🤔');
+      if(state.wrongStreak >= 2){ el.prompt.textContent = 'Подсказка: посмотри внимательно 🙂'; showHint(); state.wrongStreak = 0; }
+      else el.prompt.textContent = 'Это не лишнее, попробуй ещё 🙂';
+    }
+  }
+
+  /* ===================== Режим 3: Найди пару ===================== */
+  function startMemory(){
+    state.locked = false;
+    clearHint();
+    el.beast.textContent = '🧩';
+    el.beastName.textContent = 'Найди пару';
+    el.prompt.textContent = 'Открой две карточки и найди пару: зверь и его любимая еда!';
+
+    const chapter = getChapter();
+    const pairs = chapter.beasts.slice(0,4).map(b=>({
+      beast:b.beast,
+      food:b.food[0]
+    }));
+    const cards = [];
+    pairs.forEach((p, i)=>{
+      cards.push({pairId:i, emoji:p.beast, type:'beast'});
+      cards.push({pairId:i, emoji:p.food, type:'food'});
+    });
+    const shuffled = shuffle(cards).map((c, idx)=>({...c, id:'mem_'+idx}));
+    state.memoryState = {cards:shuffled, open:[], matched:0, total:pairs.length, lock:false};
+
+    el.memoryGrid.innerHTML = '';
+    shuffled.forEach(c=>{
+      const btn = document.createElement('button');
+      btn.className = 'mem-card';
+      btn.dataset.id = c.id;
+      btn.dataset.pair = c.pairId;
+      btn.setAttribute('aria-label', 'Карточка');
+      btn.textContent = '?';
+      btn.addEventListener('click', ()=> onMemClick(btn, c));
+      el.memoryGrid.appendChild(btn);
+    });
+    resetIdle();
+  }
+
+  function onMemClick(btn, card){
+    const ms = state.memoryState;
+    if(!ms || ms.lock) return;
+    if(btn.classList.contains('open') || btn.classList.contains('matched')) return;
+    ensureAudio(); resetIdle();
+
+    btn.classList.add('open');
+    btn.textContent = card.emoji;
+    ms.open.push({btn, card});
+    soundPickup();
+
+    if(ms.open.length === 2){
+      const [a, b] = ms.open;
+      if(a.card.pairId === b.card.pairId && a.card.type !== b.card.type){
+        setTimeout(()=>{
+          a.btn.classList.remove('open'); b.btn.classList.remove('open');
+          a.btn.classList.add('matched'); b.btn.classList.add('matched');
+          a.btn.textContent = a.card.emoji;
+          b.btn.textContent = b.card.emoji;
+          ms.matched++;
+          ms.open = [];
+          soundCorrect();
+          if(ms.matched >= ms.total){
+            state.stars++;
+            state.stats.games++;
+            saveProgress(); updateTopUI();
+            spawnConfetti(14);
+            el.prompt.textContent = 'Все пары найдены! 🎉';
+            setTimeout(()=>{
+              el.overlay.classList.add('show');
+              el.finishEmoji.textContent = '🧩';
+              el.finishTitle.textContent = 'Все пары найдены!';
+              el.finishText.textContent = 'Отлично! Ты настоящий мастер пар.';
+              el.friendsLabel.style.display = 'none';
+              el.friends.innerHTML = '';
+              el.cardExtra.innerHTML = '';
+              el.overlay.onclick = null;
+              el.againBtn.textContent = 'Ещё раз';
+              el.againBtn.onclick = ()=>{ closeOverlay(); startMemory(); };
+            }, 900);
+          }
+        }, 350);
+      }else{
+        ms.lock = true;
+        soundWrong();
+        setTimeout(()=>{
+          a.btn.classList.remove('open'); a.btn.textContent = '?';
+          b.btn.classList.remove('open'); b.btn.textContent = '?';
+          ms.open = [];
+          ms.lock = false;
+        }, 900);
+      }
+    }
+  }
+
+  /* ===================== Режим 4: Кто что ест? ===================== */
+  function startQuiz(){
+    const beast = getRandomBeast();
+    state.locked = false;
+    state.wrongStreak = 0;
+    clearHint();
+    el.beast.textContent = beast.beast;
+    el.beastName.textContent = beast.name;
+    el.beast.classList.remove('happy','sad','bounce');
+    el.bubble.classList.remove('show');
+    el.slots.innerHTML = '';
+    el.backpackItems.innerHTML = '';
+
+    const correctEmoji = rand(beast.food);
+    const correctSet = new Set(beast.food);
+    const pool = Object.keys(FOOD_LABELS).filter(e=>!correctSet.has(e));
+    const wrongs = shuffle(pool).slice(0,2);
+
+    const all = shuffle([correctEmoji, ...wrongs]).map((emoji, idx)=>({
+      emoji,
+      label: foodLabel(emoji),
+      id: 'q_'+idx+'_'+Math.random().toString(36).slice(2,6),
+      isCorrect: emoji === correctEmoji
+    }));
+    state.currentItems = all;
+    state.currentBeast = beast;
+
+    el.grid.innerHTML = '';
+    all.forEach(item=>{
+      const btn = document.createElement('button');
+      btn.className = 'item';
+      btn.dataset.id = item.id;
+      btn.setAttribute('aria-label', item.label);
+      btn.innerHTML = '<div class="emoji">'+item.emoji+'</div><div class="label">'+item.label+'</div>';
+      btn.addEventListener('click', ()=> onQuizClick(btn, item));
+      el.grid.appendChild(btn);
+    });
+    el.prompt.textContent = 'Что любит ' + beast.name.toLowerCase() + '?';
+    resetIdle();
+  }
+
+  function onQuizClick(btn, item){
+    if(state.locked) return;
+    ensureAudio(); resetIdle(); clearHint();
+    if(item.isCorrect){
+      state.locked = true;
+      soundCorrect();
+      btn.classList.add('correct');
+      el.beast.classList.add('happy');
+      state.stars++;
+      state.stats.games++;
+      saveProgress(); updateTopUI();
+      spawnConfetti(10);
+      el.prompt.textContent = 'Верно! 🎉';
+      setTimeout(()=>{
+        el.overlay.classList.add('show');
+        el.finishEmoji.textContent = '📖';
+        el.finishTitle.textContent = 'Верно!';
+        el.finishText.textContent = 'Ты знаешь, что любит зверь. Молодец!';
+        el.friendsLabel.style.display = 'none';
+        el.friends.innerHTML = '';
+        el.cardExtra.innerHTML = '';
+        el.overlay.onclick = null;
+        el.againBtn.textContent = 'Ещё раз';
+        el.againBtn.onclick = ()=>{ closeOverlay(); startQuiz(); };
+      }, 800);
+    }else{
+      state.wrongStreak++;
+      state.stats.errors++;
+      soundWrong();
+      btn.classList.add('wrong');
+      setTimeout(()=>btn.classList.remove('wrong'), 420);
+      el.beast.classList.add('sad');
+      setTimeout(()=>el.beast.classList.remove('sad'), 650);
+      showBubble('🤔');
+      if(state.wrongStreak >= 2){ el.prompt.textContent = 'Подсказка: посмотри внимательно 🙂'; showHint(); state.wrongStreak = 0; }
+      else el.prompt.textContent = 'Давай поищем что-то другое 🙂';
+    }
+  }
+
+  /* ===================== Общие анимации ===================== */
+  function showBubble(emoji){
+    el.bubble.textContent = emoji;
+    el.bubble.classList.add('show');
+    setTimeout(()=>el.bubble.classList.remove('show'), 900);
+  }
+
+  function flyToBackpack(btn, done){
+    const from = btn.getBoundingClientRect();
+    const to = el.backpack.getBoundingClientRect();
+    const clone = btn.cloneNode(true);
+    clone.classList.add('fly');
+    clone.style.left = from.left + 'px';
+    clone.style.top = from.top + 'px';
+    clone.style.width = from.width + 'px';
+    clone.style.height = from.height + 'px';
+    clone.style.margin = '0';
+    document.body.appendChild(clone);
+    btn.style.visibility = 'hidden';
+
+    const sx = from.left + from.width/2, sy = from.top + from.height/2;
+    const ex = to.left + to.width/2, ey = to.top + to.height/2;
+    const cx = (sx + ex) / 2;
+    const cy = Math.min(sy, ey) - Math.max(80, Math.abs(ex - sx) * 0.25);
+
+    const start = performance.now();
+    const dur = 650;
+    let finished = false;
+    function frame(now){
+      const t = Math.min(1, (now - start) / dur);
+      const mt = 1 - t;
+      const x = mt*mt*sx + 2*mt*t*cx + t*t*ex;
+      const y = mt*mt*sy + 2*mt*t*cy + t*t*ey;
+      const scale = 1 - 0.75 * t;
+      const rot = 20 * t;
+      const op = 1 - 0.8 * t;
+      clone.style.transform = 'translate('+(x-sx)+'px,'+(y-sy)+'px) scale('+scale+') rotate('+rot+'deg)';
+      clone.style.opacity = op;
+      if(t < 1) requestAnimationFrame(frame);
+      else if(!finished){ finished = true; clone.remove(); done(); }
+    }
+    requestAnimationFrame(frame);
+    setTimeout(()=>{
+      if(!finished){ finished = true; try{clone.remove();}catch(e){} done(); }
+    }, dur + 300);
+  }
+
+  function addToSlot(item){
+    const slots = el.slots.querySelectorAll('.slot');
+    for(const s of slots){
+      if(!s.classList.contains('filled')){
+        s.classList.add('filled');
+        s.innerHTML = '<span>'+item.emoji+'</span>';
+        break;
+      }
+    }
+  }
+  function addPeek(item){
+    const p = document.createElement('span');
+    p.className = 'peek';
+    p.textContent = item.emoji;
+    p.style.transform = 'translateX(' + (Math.random()*20 - 10) + 'px)';
+    el.backpackItems.appendChild(p);
+    while(el.backpackItems.children.length > 6){
+      el.backpackItems.removeChild(el.backpackItems.firstChild);
+    }
+  }
+
+  function renderFriends(){
+    el.friends.innerHTML = '';
+    state.friends.forEach(f=>{
+      const s = document.createElement('span');
+      s.className = 'friend';
+      s.textContent = f;
+      el.friends.appendChild(s);
+    });
+  }
+
+  function spawnConfetti(count){
+    const emojis = ['🎉','⭐','✨','🎊','💫','🌟','🎈'];
+    for(let i=0;i<count;i++){
+      const c = document.createElement('div');
+      c.className = 'confetti';
+      c.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+      c.style.left = (Math.random()*100) + 'vw';
+      const dur = 1.8 + Math.random()*1.6;
+      c.style.animationDuration = dur + 's';
+      c.style.animationDelay = (Math.random()*0.4) + 's';
+      c.style.fontSize = (18 + Math.random()*20) + 'px';
+      document.body.appendChild(c);
+      setTimeout(()=>c.remove(), (dur + 0.6) * 1000);
+    }
+  }
+
+  /* ===================== Родительский режим ===================== */
+  function openParent(){
+    el.overlay.onclick = null;
+    el.againBtn.onclick = null;
+    el.cardExtra.innerHTML = '';
+
+    el.overlay.classList.add('show');
+    el.finishEmoji.textContent = '👨‍👩‍👧';
+    el.finishTitle.textContent = 'Для родителей';
+    el.finishText.textContent = 'Статистика и награды.';
+    el.friendsLabel.style.display = 'none';
+    el.friends.innerHTML = '';
+
+    const minutes = Math.floor(state.stats.timeSec / 60);
+    const friendsHtml = state.friends.length
+      ? state.friends.map(f=>`<span class="friend">${f}</span>`).join('')
+      : '<span style="color:#9aa;font-size:14px;">Пока никого</span>';
+
+    el.cardExtra.innerHTML = `
+      <div class="parent-block">
+        <h3>Прогресс</h3>
+        <div class="parent-stats">
+          <div class="stat-row"><span>Звёзд</span><span>${state.stars}</span></div>
+          <div class="stat-row"><span>Медалей</span><span>${state.medals}</span></div>
+          <div class="stat-row"><span>Рюкзаков собрано</span><span>${state.stats.backpacks}</span></div>
+          <div class="stat-row"><span>Ошибок</span><span>${state.stats.errors}</span></div>
+          <div class="stat-row"><span>Игр сыграно</span><span>${state.stats.games}</span></div>
+          <div class="stat-row"><span>Время в игре</span><span>${minutes} мин</span></div>
+        </div>
+        <h3>Друзья</h3>
+        <div class="friends" style="justify-content:flex-start;">${friendsHtml}</div>
+        <h3>Печатная грамота</h3>
+        <p style="margin:4px 0;">Введите имя ребёнка — и можно распечатать грамоту.</p>
+        <input class="input-name" id="certNameInput" placeholder="Имя ребёнка" value="${(localStorage.getItem('cert_name')||'').replace(/"/g,'&quot;')}">
+      </div>
+    `;
+
+    el.againBtn.textContent = 'Распечатать грамоту 🖨️';
+    el.againBtn.onclick = ()=>{
+      const inp = document.getElementById('certNameInput');
+      const name = (inp && inp.value.trim()) || 'Юному другу зверей';
+      try{ localStorage.setItem('cert_name', inp ? inp.value.trim() : ''); }catch(e){}
+      el.certName.textContent = name;
+      el.certStars.textContent = state.stars;
+      el.certMedals.textContent = state.medals;
+      el.certDate.textContent = new Date().toLocaleDateString('ru-RU');
+      window.print();
+    };
+
+    const closeBtn = document.createElement('button');
+    closeBtn.className = 'btn ghost small';
+    closeBtn.textContent = 'Закрыть';
+    closeBtn.style.marginTop = '10px';
+    closeBtn.onclick = ()=>{ closeOverlay(); };
+    el.cardExtra.appendChild(closeBtn);
+
+    const resetBtn = document.createElement('button');
+    resetBtn.className = 'btn ghost small';
+    resetBtn.textContent = 'Сбросить прогресс';
+    resetBtn.style.marginTop = '10px';
+    resetBtn.style.marginLeft = '8px';
+    resetBtn.onclick = ()=>{
+      if(confirm('Сбросить весь прогресс? Это действие нельзя отменить.')){
+        try{ localStorage.removeItem(STORAGE_KEY); localStorage.removeItem('cert_name'); }catch(e){}
+        state.stars = 0; state.medals = 0; state.friends = [];
+        state.chaptersDone = [];
+        state.stats = {backpacks:0, errors:0, games:0, timeSec:0};
+        state.chapterIndex = 0; state.beastIndex = 0;
+        updateTopUI();
+        closeOverlay();
+        startMode();
+      }
+    };
+    el.cardExtra.appendChild(resetBtn);
+
+    // Версия и автор
+    const ver = document.createElement('p');
+    ver.style.cssText = 'font-size:12px;color:#9aa;margin-top:12px;';
+    ver.textContent = APP_AUTHOR + ' · версия ' + APP_VERSION;
+    el.cardExtra.appendChild(ver);
+
+    el.overlay.onclick = (e)=>{
+      if(e.target === el.overlay){ closeOverlay(); }
+    };
+  }
+
+  /* ===================== Кнопки ===================== */
+  el.tabs.addEventListener('click', (e)=>{
+    const t = e.target.closest('.tab');
+    if(!t) return;
+    setMode(t.dataset.mode);
+  });
+
+  el.restartBtn.addEventListener('click', ()=>{
+    closeOverlay();
+    state.chapterIndex = 0;
+    state.beastIndex = 0;
+    startMode();
+  });
+
+  el.soundBtn.addEventListener('click', ()=>{
+    state.soundOn = !state.soundOn;
+    updateTopUI();
+    saveProgress();
+    if(state.soundOn) soundPickup();
+  });
+
+  el.parentBtn.addEventListener('click', openParent);
+
+  /* ===================== Старт ===================== */
+  loadProgress();
+  updateTopUI();
+
+  setInterval(()=>{ saveProgress(); }, 30000);
+
+  // Защита от случайного закрытия во время незавершённого уровня
+  window.addEventListener('beforeunload', (e)=>{
+    saveProgress();
+    if(state.mode === 'backpack' && state.collected > 0 && state.collected < state.totalCorrect){
+      e.preventDefault();
+      e.returnValue = '';
+    }
+  });
+
+  let started = false;
+  function firstStart(){
+    if(started) return;
+    started = true;
+    ensureAudio();
+  }
+  document.addEventListener('pointerdown', firstStart, {once:true});
+
+  setMode('backpack');
+
+  // Прячем экран загрузки
+  setTimeout(()=>{
+    const s = document.getElementById('splash');
+    if(s){ s.style.opacity = '0'; setTimeout(()=>s.remove(), 400); }
+  }, 600);
+})();
+</script>
+</body>
+</html>
